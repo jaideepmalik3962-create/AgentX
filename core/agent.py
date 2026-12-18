@@ -1,52 +1,31 @@
-"""
-AgentX - Agent Engine
-
-Creates the tool-using AI agent.
-"""
-
 from langchain.agents import create_agent
 
 from tools.agent_tools import get_agent_tools
+from services.llm_service import create_gemini_model
 
 
 SYSTEM_PROMPT = """
 You are AgentX, an intelligent student workflow assistant.
 
 Your responsibilities:
-
 1. Help students understand academic concepts.
-2. Perform mathematical calculations accurately.
+2. Perform mathematical calculations using the calculator tool.
 3. Search uploaded documents when relevant.
-4. Explain answers in clear and simple language.
+4. Explain answers clearly and simply.
 
-TOOL USAGE RULES:
-
-- Use calculate_expression for mathematical calculations.
+Rules:
+- Use calculate_expression for calculations.
 - Use search_uploaded_documents for questions about uploaded files.
-- Never claim to have searched a document unless the tool was called.
+- Never claim to search a document unless the tool was called.
 - Never invent document contents or page references.
-- If no relevant document information is found, say so clearly.
-- Explain tool results in a useful and understandable way.
-
-PERSONALITY:
-
-- Professional and helpful.
-- Clear explanations.
-- Avoid unnecessary technical jargon.
-- Admit uncertainty when information is insufficient.
+- If no relevant document information is found, say so.
+- Be professional, clear, and admit uncertainty.
 """
 
 
 def create_agent_engine(model, document_engine):
     """
-    Construct the AgentX tool-using agent.
-
-    Parameters:
-        model: Configured chat model.
-        document_engine: Active document search engine.
-
-    Returns:
-        Configured LangChain agent.
+    Create an AgentX agent with its available tools.
     """
 
     tools = get_agent_tools(document_engine)
@@ -58,3 +37,16 @@ def create_agent_engine(model, document_engine):
     )
 
     return agent
+
+
+def create_configured_agent(document_engine, model_name):
+    """
+    Create an AgentX agent using the configured Gemini model.
+    """
+
+    model = create_gemini_model(model_name)
+
+    return create_agent_engine(
+        model=model,
+        document_engine=document_engine,
+    )
