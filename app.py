@@ -1,7 +1,9 @@
 import hashlib
+import os
 
 import streamlit as st
 
+from core.agent import create_configured_agent
 from tools.document_search import (
     DocumentSearchEngine,
     DocumentProcessingError,
@@ -117,21 +119,30 @@ st.divider()
 # AI ASSISTANT
 # ==========================================
 
+# ==========================================
+# AI ASSISTANT
+# ==========================================
+
 if page == "AI Assistant":
 
     st.header("AI Assistant")
 
-    st.write("Your central workspace for intelligent assistance.")
+    st.write(
+        "Your central workspace for intelligent assistance."
+    )
 
+    # Display previous conversation
     for message in st.session_state.messages:
 
         with st.chat_message(message["role"]):
             st.markdown(message["content"])
 
+    # Chat input
     prompt = st.chat_input("Ask AgentX anything...")
 
     if prompt:
 
+        # Save user message
         st.session_state.messages.append(
             {
                 "role": "user",
@@ -142,21 +153,97 @@ if page == "AI Assistant":
         with st.chat_message("user"):
             st.markdown(prompt)
 
-        response = (
-            "AgentX's AI engine is currently under development. "
-            "Soon, I'll be able to understand requests and select "
-            "specialised tools automatically."
-        )
+        with st.chat_message("assistant"):
 
+            # Check API configuration
+            api_key = os.getenv("GOOGLE_API_KEY")
+            model_name = os.getenv("AGENTX_MODEL")
+
+            if not api_key:
+
+                response = (
+                    "The AI engine is not configured yet. "
+                    "The AgentX interface and tools are ready, "
+                    "but a permitted AI provider connection "
+                    "is still required."
+                )
+
+                st.info(response)
+
+            elif not model_name:
+
+                response = (
+                    "The AI model name has not been configured. "
+                    "Please complete the model configuration."
+                )
+
+                st.warning(response)
+
+            else:
+
+                try:
+
+                    with st.spinner("AgentX is thinking..."):
+
+                        # Create agent with current document engine
+                        agent = create_configured_agent(
+                            document_engine=(
+                                st.session_state.document_engine
+                            ),
+                            model_name=model_name,
+                        )
+
+                        # Prepare conversation history
+                        conversation = [
+                            {
+                                "role": message["role"],
+                                "content": message["content"],
+                            }
+                            for message in st.session_state.messages
+                        ]
+
+                        # Execute agent
+                        result = agent.invoke(
+                            {
+                                "messages": conversation
+                            }
+                        )
+
+                        # Extract final AI response
+                        final_message = result["messages"][-1]
+
+                        response = final_message.content
+
+                        # Handle structured text responses
+                        if isinstance(response, list):
+
+                            response = "\n".join(
+                                block["text"]
+                                for block in response
+                                if isinstance(block, dict)
+                                and "text" in block
+                            )
+
+                except Exception as error:
+
+                    response = (
+                        "AgentX encountered an error while "
+                        "processing your request. "
+                        f"Error type: {type(error).__name__}"
+                    )
+
+                    st.error(response)
+
+            # Display response
+            st.markdown(response)
+
+        # Save assistant response
         st.session_state.messages.append(
             {
                 "role": "assistant",
                 "content": response,
             }
         )
-
-        with st.chat_message("assistant"):
-            st.markdown(response)
 
 
 # ==========================================
