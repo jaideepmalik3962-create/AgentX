@@ -1,3 +1,4 @@
+from services.conversation_memory import ConversationMemory
 import hashlib
 import os
 
@@ -29,6 +30,11 @@ st.set_page_config(
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
+if "conversation_memory" not in st.session_state:
+    st.session_state.conversation_memory = ConversationMemory(
+        max_messages=20
+    )
+
 if "document_engine" not in st.session_state:
     st.session_state.document_engine = DocumentSearchEngine()
 
@@ -37,8 +43,6 @@ if "document_hashes" not in st.session_state:
 
 if "document_names" not in st.session_state:
     st.session_state.document_names = []
-
-
 # ==========================================
 # CUSTOM STYLING
 # ==========================================
@@ -119,13 +123,6 @@ st.divider()
 # AI ASSISTANT
 # ==========================================
 
-# ==========================================
-# AI ASSISTANT
-# ==========================================
-# ==========================================
-# AI ASSISTANT
-# ==========================================
-
 if page == "AI Assistant":
 
     st.header("AI Assistant")
@@ -152,6 +149,12 @@ if page == "AI Assistant":
                 "role": "user",
                 "content": prompt,
             }
+        )
+
+        # Save user message in conversation memory
+        st.session_state.conversation_memory.add_message(
+            role="user",
+            content=prompt,
         )
 
         with st.chat_message("user"):
@@ -194,13 +197,9 @@ if page == "AI Assistant":
                             model_name=model_name,
                         )
 
-                        conversation = [
-                            {
-                                "role": message["role"],
-                                "content": message["content"],
-                            }
-                            for message in st.session_state.messages
-                        ]
+                        conversation = (
+                            st.session_state.conversation_memory.get_messages()
+                        )
 
                         result, activities = run_agent(
                             agent=agent,
@@ -274,6 +273,12 @@ if page == "AI Assistant":
                 "role": "assistant",
                 "content": response,
             }
+        )
+
+        # Save assistant response in conversation memory
+        st.session_state.conversation_memory.add_message(
+            role="assistant",
+            content=response,
         )
 # ==========================================
 # STUDY ASSISTANT
