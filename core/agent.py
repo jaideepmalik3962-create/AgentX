@@ -2,6 +2,7 @@ from langchain.agents import create_agent
 
 from tools.agent_tools import get_agent_tools
 from services.llm_service import create_gemini_model
+from services.activity_tracker import AgentActivityTracker
 
 
 SYSTEM_PROMPT = """
@@ -50,3 +51,24 @@ def create_configured_agent(document_engine, model_name):
         model=model,
         document_engine=document_engine,
     )
+
+
+def run_agent(agent, conversation, activity_tracker=None):
+    """
+    Execute the agent and record its tool activities.
+    """
+
+    if activity_tracker is None:
+        activity_tracker = AgentActivityTracker()
+
+    result = agent.invoke(
+        {
+            "messages": conversation
+        }
+    )
+
+    for message in result.get("messages", []):
+
+        activity_tracker.record_tool_result(message)
+
+    return result, activity_tracker.get_events()

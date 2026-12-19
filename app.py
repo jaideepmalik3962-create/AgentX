@@ -3,7 +3,7 @@ import os
 
 import streamlit as st
 
-from core.agent import create_configured_agent
+from core.agent import create_configured_agent, run_agent
 from tools.document_search import (
     DocumentSearchEngine,
     DocumentProcessingError,
@@ -122,6 +122,9 @@ st.divider()
 # ==========================================
 # AI ASSISTANT
 # ==========================================
+# ==========================================
+# AI ASSISTANT
+# ==========================================
 
 if page == "AI Assistant":
 
@@ -137,10 +140,11 @@ if page == "AI Assistant":
         with st.chat_message(message["role"]):
             st.markdown(message["content"])
 
-    # Chat input
     prompt = st.chat_input("Ask AgentX anything...")
 
     if prompt:
+
+        activities = []
 
         # Save user message
         st.session_state.messages.append(
@@ -155,7 +159,6 @@ if page == "AI Assistant":
 
         with st.chat_message("assistant"):
 
-            # Check API configuration
             api_key = os.getenv("GOOGLE_API_KEY")
             model_name = os.getenv("AGENTX_MODEL")
 
@@ -173,8 +176,7 @@ if page == "AI Assistant":
             elif not model_name:
 
                 response = (
-                    "The AI model name has not been configured. "
-                    "Please complete the model configuration."
+                    "The AI model name has not been configured."
                 )
 
                 st.warning(response)
@@ -185,7 +187,6 @@ if page == "AI Assistant":
 
                     with st.spinner("AgentX is thinking..."):
 
-                        # Create agent with current document engine
                         agent = create_configured_agent(
                             document_engine=(
                                 st.session_state.document_engine
@@ -193,7 +194,6 @@ if page == "AI Assistant":
                             model_name=model_name,
                         )
 
-                        # Prepare conversation history
                         conversation = [
                             {
                                 "role": message["role"],
@@ -202,19 +202,15 @@ if page == "AI Assistant":
                             for message in st.session_state.messages
                         ]
 
-                        # Execute agent
-                        result = agent.invoke(
-                            {
-                                "messages": conversation
-                            }
+                        result, activities = run_agent(
+                            agent=agent,
+                            conversation=conversation,
                         )
 
-                        # Extract final AI response
                         final_message = result["messages"][-1]
 
                         response = final_message.content
 
-                        # Handle structured text responses
                         if isinstance(response, list):
 
                             response = "\n".join(
@@ -227,15 +223,50 @@ if page == "AI Assistant":
                 except Exception as error:
 
                     response = (
-                        "AgentX encountered an error while "
-                        "processing your request. "
-                        f"Error type: {type(error).__name__}"
+                        "AgentX encountered an error: "
+                        f"{type(error).__name__}"
                     )
 
                     st.error(response)
 
             # Display response
             st.markdown(response)
+
+            # Agent Activity Panel
+            if activities:
+
+                with st.expander(
+                    "🔍 Agent Activity",
+                    expanded=True,
+                ):
+
+                    for activity in activities:
+
+                        tool_name = activity["tool"]
+                        status = activity["status"]
+                        details = activity["details"]
+
+                        if status == "completed":
+                            st.success(
+                                f"✅ {tool_name} — Completed"
+                            )
+
+                        elif status == "failed":
+                            st.error(
+                                f"❌ {tool_name} — Failed"
+                            )
+
+                        st.caption(details)
+
+                        st.caption(
+                            f"Time: {activity['timestamp']}"
+                        )
+
+            else:
+
+                st.caption(
+                    "No tool activity recorded for this request."
+                )
 
         # Save assistant response
         st.session_state.messages.append(
@@ -244,8 +275,6 @@ if page == "AI Assistant":
                 "content": response,
             }
         )
-
-
 # ==========================================
 # STUDY ASSISTANT
 # ==========================================
