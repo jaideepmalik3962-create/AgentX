@@ -337,7 +337,103 @@ st.markdown(
             min-height: 108px;
         }
     }
-    </style>
+    
+    /* --------------------------------------
+       AGENTX LIGHT CHAT + CODE THEME
+       -------------------------------------- */
+
+    /* Keep the chat composer in the same light palette as the workspace. */
+    [data-testid="stChatInput"],
+    [data-testid="stChatInput"] > div,
+    [data-testid="stChatInput"] [data-baseweb="textarea"],
+    [data-testid="stChatInput"] [data-baseweb="textarea"] > div {
+        background: #FFFFFF !important;
+        background-color: #FFFFFF !important;
+        color: #29264F !important;
+        border-color: #DCDFF0 !important;
+        border-radius: 14px !important;
+        box-shadow: 0 6px 20px rgba(42, 50, 100, 0.07) !important;
+    }
+
+    [data-testid="stChatInput"] textarea {
+        background: transparent !important;
+        color: #29264F !important;
+        caret-color: #6657E8 !important;
+    }
+
+    [data-testid="stChatInput"] textarea::placeholder {
+        color: #9298AD !important;
+        opacity: 1 !important;
+    }
+
+    [data-testid="stChatInput"] button {
+        color: #6657E8 !important;
+        background: #F0EEFF !important;
+        border-radius: 10px !important;
+    }
+
+    [data-testid="stChatInput"]:focus-within,
+    [data-testid="stChatInput"] [data-baseweb="textarea"]:focus-within {
+        border-color: #A9A1FF !important;
+        box-shadow: 0 0 0 2px rgba(102, 87, 232, 0.12) !important;
+    }
+
+    /* Chat messages should blend with the page instead of switching to black. */
+    [data-testid="stChatMessage"] {
+        background: rgba(255, 255, 255, 0.76) !important;
+        border: 1px solid #E8EAF6 !important;
+        border-radius: 16px !important;
+        padding: 1rem 1.15rem !important;
+        margin-bottom: 0.75rem !important;
+    }
+
+    /* Softer, readable inline code and code blocks. */
+    [data-testid="stMarkdownContainer"] code {
+        color: #5146D8 !important;
+        background: #EEEFFF !important;
+        border: 1px solid #E0E2FA !important;
+        border-radius: 6px !important;
+        padding: 0.12rem 0.35rem !important;
+    }
+
+    [data-testid="stMarkdownContainer"] pre {
+        background: #F0F1FA !important;
+        border: 1px solid #E1E4F2 !important;
+        border-radius: 12px !important;
+    }
+
+    [data-testid="stMarkdownContainer"] pre code {
+        color: #303653 !important;
+        background: transparent !important;
+        border: 0 !important;
+        padding: 0 !important;
+    }
+
+    /* Keep form controls and secondary surfaces consistent. */
+    [data-testid="stTextInput"] input,
+    [data-testid="stTextArea"] textarea,
+    [data-testid="stNumberInput"] input,
+    [data-testid="stDateInput"] input,
+    [data-testid="stSelectbox"] div[data-baseweb="select"] > div,
+    [data-testid="stMultiSelect"] div[data-baseweb="select"] > div {
+        color: #29264F !important;
+        background: #FFFFFF !important;
+        border-color: #DDE1F0 !important;
+    }
+
+    [data-testid="stAlert"] {
+        border-radius: 12px !important;
+    }
+
+    /* Smooth, subtle transitions without changing layout. */
+    [data-testid="stChatInput"],
+    [data-testid="stChatMessage"],
+    [data-testid="stExpander"],
+    div.stButton > button {
+        transition: background-color 160ms ease, border-color 160ms ease,
+                    box-shadow 160ms ease !important;
+    }
+</style>
     """,
     unsafe_allow_html=True,
 )
