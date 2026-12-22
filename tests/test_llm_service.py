@@ -1,4 +1,8 @@
+
+import sys
 import pytest
+
+from types import SimpleNamespace
 
 from services.llm_service import (
     create_gemini_model,
@@ -8,6 +12,13 @@ from services.llm_service import (
 
 def test_missing_api_key(monkeypatch):
     monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
+
+    # Simulate Streamlit secrets without a configured API key.
+    monkeypatch.setitem(
+        sys.modules,
+        "streamlit",
+        SimpleNamespace(secrets={}),
+    )
 
     with pytest.raises(LLMConfigurationError):
         create_gemini_model("test-model")

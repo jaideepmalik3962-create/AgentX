@@ -1,3 +1,4 @@
+
 import os
 
 from langchain_google_genai import ChatGoogleGenerativeAI
@@ -11,10 +12,17 @@ def create_gemini_model(model_name: str):
     """
     Create a Gemini chat model using a securely stored API key.
 
-    The API key must be supplied through an environment variable.
+    Supports environment variables and Streamlit secrets.
     """
 
     api_key = os.getenv("GOOGLE_API_KEY")
+
+    if not api_key:
+        try:
+            import streamlit as st
+            api_key = st.secrets.get("GOOGLE_API_KEY")
+        except Exception:
+            api_key = None
 
     if not api_key:
         raise LLMConfigurationError(
